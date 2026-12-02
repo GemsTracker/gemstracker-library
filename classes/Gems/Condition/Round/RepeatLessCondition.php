@@ -197,6 +197,7 @@ class RepeatLessCondition extends RoundConditionAbstract
                     // Always true
                     return true;
                 }
+                $select->andSurveys([]);
                 $select->forSurveyCode($token->getSurvey()->getCode())
                     ->forRespondentTrack($token->getRespondentTrackId());
                 break;
@@ -206,6 +207,7 @@ class RepeatLessCondition extends RoundConditionAbstract
                     // Always true
                     return true;
                 }
+                $select->andSurveys([]);
                 $select->forSurveyCode($token->getSurvey()->getCode());
                 break;
         }
