@@ -592,6 +592,7 @@ class TrafficLightTokenSnippet extends \Gems\Snippets\Token\RespondentTokenSnipp
 
         $currentTrackId  = null; //\Gems\Cookies::get($this->request, 'track_idx');
         $data            = $this->_loadData();
+        $dateDiv         = null;
         $doelgroep       = null;
         $lastDate        = null;
         $lastDescription = null;
@@ -615,7 +616,7 @@ class TrafficLightTokenSnippet extends \Gems\Snippets\Token\RespondentTokenSnipp
             if ($respTrackId !== $row['gto_id_respondent_track']) {
                 if (isset($dateDiv) && $lastDate instanceof \DateTimeInterface && $lastDate->getTimestamp() <= $now) {
                     $dateDiv->appendAttrib('class', 'today');
-					unset($dateDiv);
+					$dateDiv = null;
                 }
                 $progressDiv = $this->finishGroup($progressDiv);
                 $this->finishTrack($trackProgress);
