@@ -686,7 +686,7 @@ class TrafficLightTokenSnippet extends \Gems\Snippets\Token\RespondentTokenSnipp
 
             $description = $row['gto_round_description'];
             if (is_null($description)) $description = '';
-            if ($lastDescription !== $description || !isset($dateDiv)) {
+            if ($lastDescription !== $description) {
                 if (isset($dateDiv) && $lastDate instanceof \DateTimeInterface && $lastDate->getTimestamp() < $now && $row['gto_valid_from']->getTimestamp() > $now) {
                     $dateDiv->appendAttrib('class', 'today');
                 }
