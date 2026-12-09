@@ -17,7 +17,7 @@ namespace Gems\Task\Db;
  * @license    New BSD License
  * @since      Class available since version 1.5.2
  */
-class CreateNewTables extends \Gems\Task\TaskAbstract
+class CreateNewTables extends \MUtil\Task\TaskAbstract
 {
     /**
      * @var \Zend_Db_Adapter_Abstract
