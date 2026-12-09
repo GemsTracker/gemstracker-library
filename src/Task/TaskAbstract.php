@@ -34,8 +34,9 @@ abstract class TaskAbstract implements TaskInterface
         return true;
     }
 
-    public function setBatch(TaskBatch $batch): void
+    public function setBatch(TaskBatch $batch): static
     {
         $this->batch = $batch;
+        return $this;
     }
 }
