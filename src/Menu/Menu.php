@@ -58,7 +58,7 @@ class Menu extends MenuNode
 
     /**
      * @param string|null $prefix
-     * @param MenuNode[] $children
+     * @param MenuItem[] $children
      * @return string[][]
      */
     private function gatherRouteLabelsByPrivilege(?string $prefix, array $children): array
