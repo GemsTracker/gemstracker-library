@@ -1,74 +1,42 @@
 <?php
 
-/**
- * @package    Gems
- * @subpackage Task
- * @copyright  Copyright (c) 2011 Erasmus MC
- * @license    New BSD License
- */
-
 namespace Gems\Task;
 
-/**
- * Abstract class for easier implementation of the \Gems_Task for usage with
- * \Gems\Task\TaskRunnerBatch providing some convenience methods to loading and
- * translation.
- *
- * @package    Gems
- * @subpackage Task
- * @copyright  Copyright (c) 2011 Erasmus MC
- * @deprecated since version 1.6.2 Moved to \MUtil\Task\TaskAbstract (that uses $this->batch, not $this->_batch)
- * @license    New BSD License
- * @since      Class available since version 1.5.2
- */
-abstract class TaskAbstract extends \MUtil\Registry\TargetAbstract implements \MUtil\Task\TaskInterface
+use MUtil\Batch\BatchException;
+use MUtil\Task\TaskBatch;
+use MUtil\Task\TaskInterface;
+use Zalt\Base\TranslatorInterface;
+
+abstract class TaskAbstract implements TaskInterface
 {
-    /**
-     * @var \MUtil\Task\TaskBatch
-     */
-    protected $_batch;
-
-    /**
-     * @var \Gems\Loader
-     */
-    public $loader;
-
-    /**
-     * @var \Zend_Translate_Adapter
-     */
-    public $translate;
-
-    /**
-     * Should handle execution of the task, taking as much (optional) parameters as needed
-     *
-     * The parameters should be optional and failing to provide them should be handled by
-     * the task
-     */
-    public function execute()
+    protected ?TaskBatch $batch = null;
+    public function __construct(
+        protected readonly TranslatorInterface $translator
+    )
     {
-
     }
 
-    /**
-     * Return true when the task has finished.
-     *
-     * @return boolean
-     */
-    public function isFinished()
+    abstract public function execute(): void;
+
+    public function getBatch(): TaskBatch
+    {
+        if ($this->batch === null) {
+            throw new BatchException(sprintf(
+                "Batch not set during execution of task class %s!!",
+                __CLASS__
+            ));
+        }
+        return $this->batch;
+    }
+
+    public function isFinished(): bool
     {
         return true;
     }
 
-    /**
-     * Sets the batch this task belongs to
-     *
-     * This method will be called from the \Gems\Task\TaskRunnerBatch upon execution of the
-     * task. It allows the task to communicate with the batch queue.
-     *
-     * @param \MUtil\Task\TaskBatch $batch
-     */
-    public function setBatch(\MUtil\Task\TaskBatch $batch)
+    public function setBatch(TaskBatch $batch): static
     {
-        $this->_batch = $batch;
+        $this->batch = $batch;
+        return $this;
     }
 }
