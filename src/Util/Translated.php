@@ -111,7 +111,7 @@ class Translated
         $this->translate->getLocale();
         $dateTime = $dateTime->locale($this->translate->getLocale());
 
-        if ($dateTime->diffInDays() > 7 || $dateTime->diffInDays() < -7) {
+        if ((int)$dateTime->diffInDays(null, true) > 7) {
             return $dateTime->format($this->dateFormatString);
         }
 
