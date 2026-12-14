@@ -15,7 +15,6 @@ use DateTimeImmutable;
 use DateTimeInterface;
 
 use Gems\Db\ResultFetcher;
-use Gems\Event\Application\TokenEvent;
 use Gems\Event\Application\TokenSurveyBeforeAnswerEvent;
 use Gems\Event\Application\TokenSurveyCompletedEvent;
 use Gems\Exception\Coding;
@@ -37,6 +36,7 @@ use Gems\Tracker\Engine\FieldsDefinition;
 use Gems\Tracker\Engine\TrackEngineInterface;
 use Gems\Tracker\Model\FieldMaintenanceModel;
 use Gems\Tracker\Model\TokenModel;
+use Gems\Tracker\Source\FilterRawTokenAnswerRowEvent;
 use Gems\Tracker\Source\SourceAbstract;
 use Gems\Tracker\Token\LaminasTokenSelect;
 use Gems\User\Mask\MaskRepository;
@@ -46,6 +46,7 @@ use Gems\Util\Translated;
 use Laminas\Db\Sql\Expression;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\String\UnicodeString;
 use Zalt\Base\TranslatorInterface;
@@ -439,6 +440,13 @@ class Token
                 $complTime         = $survey->getCompletionTime($this);
                 $setCompletionTime = true;
 
+                $listener = function(FilterRawTokenAnswerRowEvent $event) {
+                    $event->stopPropagation();
+                };
+                if ($this->eventDispatcher instanceof EventDispatcher) {
+                    $this->eventDispatcher->addListener(FilterRawTokenAnswerRowEvent::class, $listener, 1);
+                }
+
                 if (! $complTime instanceof DateTimeInterface) {
                     // Token is completed but the source cannot tell the time
                     //
@@ -496,6 +504,10 @@ class Token
 
                 if ($this->projectSettings->hasResponseDatabase()) {
                     $this->toResponseDatabase($userId);
+                }
+
+                if ($this->eventDispatcher instanceof EventDispatcher) {
+                    $this->eventDispatcher->removeListener(FilterRawTokenAnswerRowEvent::class, $listener);
                 }
             }
         } else {

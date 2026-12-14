@@ -20,7 +20,7 @@ class BooleanField extends FieldAbstract
     {
         $empty = [];
         $multi = $this->fieldDefinition['gtf_field_values'] ? explode(parent::FIELD_SEP, $this->fieldDefinition['gtf_field_values']) : [];
-        if (empty($this->fieldDefinition['gtf_field_values']) || empty($multi)) {
+        if (empty($multi)) {
             $multi = $this->translatedUtil->getYesNo();
         }
 
