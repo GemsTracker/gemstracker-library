@@ -95,12 +95,7 @@ class EmbeddedUserRepository implements EventSubscriberInterface
     {
         $this->setRequest($request);
 
-        if (isset($this->data['patientNr'], $this->data['organizationId'], $this->data['respondentId'])) {
-            if (! $this->data['respondentId']) {
-                // This can happen when a new patient is created
-                $this->updateRespondentId($this->data['patientNr'], $this->data['organizationId']);
-            }
-
+        if (isset($this->data['patientNrs'])) {
             $params = $request->getQueryParams();
             $routeResult = $request->getAttribute(RouteResult::class);
 
@@ -109,16 +104,26 @@ class EmbeddedUserRepository implements EventSubscriberInterface
             }
 
             if (isset($params[MetaModelInterface::REQUEST_ID1], $params[MetaModelInterface::REQUEST_ID2])) {
-                if ($this->data['patientNr'] == $params[MetaModelInterface::REQUEST_ID1] && $this->data['organizationId'] == $params[MetaModelInterface::REQUEST_ID2]) {
-                    return;
-                }
-                $user = $request->getAttribute(AuthenticationMiddleware::CURRENT_USER_ATTRIBUTE);
-                if ($user instanceof User) {
-                    $user->assertAccessToOrganizationId((int) $params[MetaModelInterface::REQUEST_ID2], $this->data['respondentId']);
-                    return;
+                $requestId1 = $params[MetaModelInterface::REQUEST_ID1];
+                $requestId2 = $params[MetaModelInterface::REQUEST_ID2];
+                $user       = $request->getAttribute(AuthenticationMiddleware::CURRENT_USER_ATTRIBUTE);
+
+                foreach ($this->data['patientNrs'] as $patientNr => $data) {
+
+                    if (isset($data['organizationId'])) {
+                        if ($patientNr == $requestId1 && $data['organizationId'] == $requestId2) {
+                            if (!isset($data['respondentId'])) {
+                                $data = $this->updateRespondentId($patientNr, $data['organizationId']);
+                            }
+                            if ($user instanceof User) {
+                                $user->assertAccessToOrganizationId((int) $requestId2, $data['respondentId']);
+                            }
+                            return;
+                        }
+                    }
                 }
 
-                throw new Exception(sprintf($this->translator->_('Access allowed only for patient nr %d, not for %s.'), $this->data['patientNr'], $params[MetaModelInterface::REQUEST_ID1]));
+                throw new Exception(sprintf($this->translator->_('Access not allowed for patient nr %s.'), $params[MetaModelInterface::REQUEST_ID1]));
             }
         }
     }
@@ -154,8 +159,7 @@ class EmbeddedUserRepository implements EventSubscriberInterface
 
     public function setPatientNr(string $patientNr, int $organizationId): void
     {
-        $this->data['patientNr']      = $patientNr;
-        $this->data['organizationId'] = $organizationId;
+        $this->data['patientNrs'][$patientNr]['organizationId'] = $organizationId;
 
         $this->updateRespondentId($patientNr, $organizationId);
     }
@@ -173,7 +177,7 @@ class EmbeddedUserRepository implements EventSubscriberInterface
         }
     }
 
-    protected function updateRespondentId($patientNr, int $organizationId): void
+    protected function updateRespondentId($patientNr, int $organizationId): array
     {
         $select = $this->resultFetcher->getSelect('gems__respondent2org');
         $select->columns(['gr2o_id_user'])
@@ -182,9 +186,11 @@ class EmbeddedUserRepository implements EventSubscriberInterface
                 'gr2o_id_organization' => $organizationId,
             ]);
 
-        $this->data['respondentId'] = $this->resultFetcher->fetchOne($select);
+        $this->data['patientNrs'][$patientNr]['respondentId'] = $this->resultFetcher->fetchOne($select);
 
         $this->updateSession();
+
+        return $this->data['patientNrs'][$patientNr];
     }
 
 
