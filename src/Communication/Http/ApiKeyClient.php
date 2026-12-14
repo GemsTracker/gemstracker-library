@@ -9,11 +9,7 @@ class ApiKeyClient extends HttpClient
 {
     protected function getApiKey(): string|null
     {
-        if (isset($this->config, $this->config['api_key'])) {
-            return $this->config['api_key'];
-        }
-
-        return null;
+        return $this->config['api_key'] ?? null;
     }
 
     public function request(string $method, string $uri = '', array $options = [], bool $rawResponse = false): ResponseInterface

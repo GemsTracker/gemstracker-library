@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Gems\Communication\Http;
 
+use Gems\Helper\Env;
 use Laminas\ServiceManager\Exception\ServiceNotCreatedException;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Psr\Container\ContainerInterface;
@@ -30,6 +31,8 @@ class HttpClientFactory implements FactoryInterface
             throw new ServiceNotCreatedException(sprintf('Could not create service %s. Config with name %s not found', $requestedName, $requestedName));
         }
 
-        return new $requestedName($config[$this->groupName][$requestedName]);
+        $groupConfig = Env::processArray($config[$this->groupName][$requestedName]);
+
+        return new $requestedName($groupConfig);
     }
 }
