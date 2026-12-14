@@ -35,7 +35,17 @@
         "src/"
     ],
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "GHSA-j3w3-jvjp-wgcf": "laminas/laminas-diactoros: URI host CR/LF reaches Host header, '//' path open redirect, host gen-delim confusion. GemsTracker does not call Uri::withHost()/withScheme(''), does not use Request\\Serializer and does not allow-list on getHost(). Fixed only in 3.9.1 (PHP >=8.2) / 3.10.1 (PHP >=8.3); ignored while GemsTracker supports PHP 8.1. Applications on PHP >=8.2 resolve a fixed version automatically. Remove when the PHP minimum is raised to 8.2. Reviewed 2026-12-14.",
+                    "GHSA-322h-373j-vqfm": "laminas/laminas-filter: Compress Tar adapter extracts symlinks (path traversal on untrusted archives). GemsTracker does not use Compress/Decompress/DecompressArchive and does not require pear/archive_tar, so the Tar adapter cannot run. Fixed only in 2.42.1 (PHP >=8.2) / 2.43.1 (PHP >=8.3); ignored while GemsTracker supports PHP 8.1. Applications that decompress untrusted tar archives themselves must upgrade. Remove when the PHP minimum is raised to 8.2. Reviewed 2026-12-14.",
+                    "GHSA-5qjh-6q87-93pm": "laminas/laminas-db: SqlServer platform does not escape ']' in quoted identifiers (SQL injection via request-influenced column names). Not applicable: GemsTracker runs on MySQL (database and LimeSurvey source), where identifiers are quoted with escaped backticks; the SqlServer platform is not used. Fixed only in 2.22.1 (PHP >=8.2); ignored while GemsTracker supports PHP 8.1. Remove when the PHP minimum is raised to 8.2. Reviewed 2026-12-14.",
+                    "GHSA-g3gx-p6xp-9gxq": "lcobucci/jwt (via gemstracker/gems-api -> gems-oauth2 -> league/oauth2-server): Ecdsa::verify() throws on crafted ES256/ES384/ES512 signatures. Only RS256 (Rsa\\Sha256) is used to sign and verify access tokens, and SignedWith rejects any other alg header before verify() runs, so the Ecdsa signer is never reached. Fixed only in 5.6.2 (PHP >=8.2); ignored while GemsTracker supports PHP 8.1. Remove when the PHP minimum is raised to 8.2. Reviewed 2026-12-14."
+                }
+            }
+        }
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
@@ -134,8 +144,7 @@
         "phpspec/prophecy-phpunit": "^2.0",
         "phpstan/phpstan": "^2.2",
         "phpunit/phpunit": "^10.5.32",
-        "symfony/redis-messenger": "^6.4",
-        "vimeo/psalm": "^5.0|^6.1@dev"
+        "symfony/redis-messenger": "^6.4"
     },
     "autoload-dev": {
         "psr-0": {
