@@ -19,8 +19,11 @@ namespace Gems\Task\Export;
  * @license    New BSD License
  * @since      Class available since version 1.5.3
  */
-class ExportCommand extends \Gems\Task\TaskAbstract
+class ExportCommand extends \MUtil\Task\TaskAbstract
 {
+
+    protected $loader;
+
     /**
      * Should handle execution of the task, taking as much (optional) parameters as needed
      *
