@@ -8,7 +8,7 @@ trait TranslatorMockTrait
 {
     private function getTranslator(): TranslatorInterface
     {
-        $translator = $this->createMock(TranslatorInterface::class);
+        $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('_')->willReturnArgument(0);
         return $translator;
     }
