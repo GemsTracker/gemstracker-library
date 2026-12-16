@@ -25,14 +25,14 @@ trait SeedTrait
             throw new Exception('SeedTrait should be used in a unit test');
         }
 
-        $databases = $this->createMock(Databases::class);
-        $databases->expects($this->any())->method('getDatabase')->willReturn($this->db);
-        $databases->expects($this->any())->method('getDefaultDatabase')->willReturn($this->db);
+        $databases = $this->createStub(Databases::class);
+        $databases->method('getDatabase')->willReturn($this->db);
+        $databases->method('getDefaultDatabase')->willReturn($this->db);
 
-        $container = $this->createMock(ContainerInterface::class);
+        $container = $this->createStub(ContainerInterface::class);
         $overLoader = new ProjectOverloader($container);
 
-        $eventDispatcher = $this->createMock(EventDispatcher::class);
+        $eventDispatcher = $this->createStub(EventDispatcher::class);
 
         return new SeedRepository($config, $databases, $eventDispatcher, $overLoader);
     }
