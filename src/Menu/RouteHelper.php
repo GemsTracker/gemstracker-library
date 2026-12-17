@@ -2,6 +2,7 @@
 
 namespace Gems\Menu;
 
+use FastRoute\RouteParser\Std;
 use Gems\Html;
 use Gems\Legacy\CurrentUserRepository;
 use Gems\User\User;
@@ -248,6 +249,38 @@ class RouteHelper
         $route = $this->getRoute($name);
 
         return $route === null ? null : $this->urlHelper->generate($name, $routeParams, $queryParams);
+    }
+
+    public function getRouteUrlTemplate(string $name, array $knownParams = []): ?string
+    {
+        $route = $this->getRoute($name);
+        if (null === $route) {
+            return null;
+        }
+
+        $required = $route['params'] ?? [];
+        $variants = (new Std()->parse($route['path']));
+        $chosen = end($variants);
+        foreach ($variants as $variant) {
+            $names = array_map(fn($part) => $part[0], array_filter($variant, 'is_array'));
+            if (! array_diff($required, $names)) {
+                $chosen = $variant;
+                break;
+            }
+        }
+
+        $path = '';
+        foreach ($chosen as $part) {
+            if (is_string($part)) {
+                $path .= $part;
+            } elseif (isset($knownParams[$part[0]])) {
+                $path .= rawurlencode((string) $knownParams[$part[0]]);
+            } else {
+                $path .= '{' . $part[0] . '}';
+            }
+        }
+
+        return rtrim($this->urlHelper->getBasePath(), '/') . $path;
     }
 
     public function getRouteUrlOnMatch(string $name, array $routeParams = [], array $queryParams = []): ?string
