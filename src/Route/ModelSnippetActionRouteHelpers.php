@@ -66,7 +66,7 @@ trait ModelSnippetActionRouteHelpers
             $name => [
                 'name' => $name,
                 'path' => $path,
-                'methods' => $methods,
+                'allowed_methods' => $methods,
                 'middleware' => $middleware,
                 'options' => $options,
                 'params' => $params,
