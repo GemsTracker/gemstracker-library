@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Gems\Model\Bridge;
 
+use Zalt\Model\Bridge\Laminas\LaminasValidatorBridge;
 use Zalt\Model\MetaModelInterface;
 use Zalt\Validator\NoTags;
 
@@ -18,7 +19,7 @@ use Zalt\Validator\NoTags;
  * @subpackage Model\Bridge
  * @since      Class available since version 1.0
  */
-class GemsValidatorBridge extends \Zalt\Model\Bridge\Laminas\LaminasValidatorBridge
+class GemsValidatorBridge extends LaminasValidatorBridge
 {
     public function getTypeValidatorsText(MetaModelInterface $metaModel, string $name): array
     {
@@ -31,7 +32,7 @@ class GemsValidatorBridge extends \Zalt\Model\Bridge\Laminas\LaminasValidatorBri
         return $output;
     }
 
-    protected function loadDefaultTypeCompilers()
+    protected function loadDefaultTypeCompilers(): void
     {
         parent::loadDefaultTypeCompilers();
         $this->setTypeClassCompiler(MetaModelInterface::TYPE_STRING, [$this, 'getTypeValidatorsText']);
