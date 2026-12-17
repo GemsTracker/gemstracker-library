@@ -2,10 +2,13 @@
 
 namespace Gems\Route;
 
+use Gems\Api\Handlers\ObjectModelRestHandler;
+use Gems\Handlers\VueBrowseChangeHandler;
 use Gems\Legacy\LegacyController;
 use Gems\Middleware\HandlerCsrfMiddleware;
 use Gems\Middleware\LegacyCurrentUserMiddleware;
 use Gems\Middleware\LegacyModelMiddleware;
+use Gems\Model\ModelGroup;
 use Gems\SnippetsActions\PagePrivilegeInterface;
 use Gems\SnippetsLoader\SnippetMiddleware;
 use Laminas\Stdlib\ArrayUtils\MergeReplaceKey;
@@ -186,7 +189,8 @@ trait ModelSnippetActionRouteHelpers
     public function createHandlerRoute(
         string $baseName,
         string $controllerClass,
-        ?string $basePath = null): array
+        ?string $basePath = null,
+        ?string $model = null,): array
     {
         if (! (property_exists($controllerClass, 'actions') && property_exists($controllerClass, 'parameters'))) {
             throw new ActionNotSnippetActionException("Class $controllerClass does not have static actions and parameters properties!");
@@ -289,6 +293,10 @@ trait ModelSnippetActionRouteHelpers
                 if (! isset($interfaces[NoCsrfInterface::class])) {
                     array_unshift($route['middleware'], HandlerCsrfMiddleware::class);
                 }
+            }
+
+            if ($model !== null) {
+                $route['options']['model'] = $model;
             }
 
             $routes[$baseName . '.' . $pageName] = $route;
