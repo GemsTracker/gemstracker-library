@@ -19,7 +19,7 @@ class RoundIconRepository
     {
         $this->basePath = $urlHelper->getBasePath();
         $this->iconDirs = $config['tracker']['iconDirs'] ?? [];
-        $this->publicDir = $config['publicDir'];
+        $this->publicDir = $config['publicDir'] ?? '';
 
     }
 
