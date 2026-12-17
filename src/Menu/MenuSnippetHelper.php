@@ -278,6 +278,15 @@ class MenuSnippetHelper
         return $this->getRouteUrl($this->getRelatedRoute($routePart), $this->requestInfo->getParams());
     }
 
+    public function getRelatedRouteUrlTemplate(string $routePart): ?string
+    {
+        $route = $this->getRelatedRoute($routePart);
+        if (!$route) {
+            return null;
+        }
+        return $this->routeHelper->getRouteUrlTemplate($route, $this->requestInfo->getParams());
+    }
+
     public function getRouteMenu(string $route): ?MenuItem
     {
         try {
