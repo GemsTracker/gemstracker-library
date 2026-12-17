@@ -189,6 +189,7 @@ class ConfigProvider
             'twig'                     => $this->getTwigSettings(),
             'twofactor'                => $this->getTwoFactor(),
             'tokens'                   => $this->getTokenSettings(),
+            'tracker'                  => $this->getTrackerSettings(),
             'translations'             => $this->getTranslationSettings(),
             'vue'                      => $this->getVueSettings(),
         ];
@@ -950,6 +951,13 @@ class ConfigProvider
                 'menu' => [dirname(__DIR__) . '/templates/menu'],
                 'error' => [dirname(__DIR__) . '/templates/error'],
             ],
+        ];
+    }
+
+    protected function getTrackerSettings(): array
+    {
+        return [
+            'iconDirs' => [],
         ];
     }
 

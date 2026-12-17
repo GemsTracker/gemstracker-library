@@ -81,10 +81,10 @@ class AnyStepEngine extends StepEngineAbstract
      * The end date of any round can depend on any token so always do a end date check
      * of the previous tokens
      *
-     * @param \Gems\Tracker\RespondentTrack $respTrack The respondent track to check
-     * @param \Gems\Tracker\Token $startToken The token to start at
+     * @param RespondentTrack $respTrack The respondent track to check
+     * @param Token $startToken The token to start at
      * @param int $userId Id of the user who takes the action (for logging)
-     * @param \Gems\Tracker\Token $skipToken Optional token to skip in the recalculation
+     * @param ?Token $skipToken Optional token to skip in the recalculation
      * @return int The number of tokens changed by this code
      */
     public function checkTokensFrom(RespondentTrack $respTrack, Token $startToken, $userId, ?Token $skipToken = null): int

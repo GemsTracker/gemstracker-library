@@ -12,9 +12,9 @@
 namespace Gems\Tracker\Engine;
 
 use Gems\Condition\ConditionLoader;
+use Gems\Config\ConfigAccessor;
 use Gems\Db\ResultFetcher;
 use Gems\Exception;
-use Gems\Model;
 use Gems\Repository\OrganizationRepository;
 use Gems\Repository\TrackDataRepository;
 use Gems\Task\TaskRunnerBatch;
@@ -27,6 +27,7 @@ use Gems\Tracker\Model\StandardTokenModel;
 use Gems\Tracker\Model\TokenModel;
 use Gems\Tracker\RespondentTrack;
 use Gems\Tracker\Round;
+use Gems\Tracker\RoundIconRepository;
 use Gems\Tracker\Token;
 use Gems\Tracker\TrackEvents;
 use Gems\Tracker\TrackEvent\RoundChangedEventInterface;
@@ -40,9 +41,6 @@ use Laminas\Db\Sql\Expression;
 use Laminas\Db\TableGateway\TableGateway;
 use Mezzio\Session\SessionInterface;
 use MUtil\EchoOut\EchoOut;
-use MUtil\Model\Type\ConcatenatedRow;
-use MUtil\Registry\TargetAbstract;
-use MUtil\Translate\Translator;
 use Zalt\Base\TranslatorInterface;
 use Zalt\Html\ImgElement;
 use Zalt\Loader\ProjectOverloader;
@@ -111,6 +109,8 @@ abstract class TrackEngineAbstract implements TrackEngineInterface
         protected readonly TrackDataRepository $trackDataRepository,
         protected readonly OrganizationRepository $organizationRepository,
         protected readonly Translated $translatedUtil,
+        protected readonly ConfigAccessor $configAccessor,
+        protected readonly RoundIconRepository $roundIconRepository,
     ) {
         $this->_trackData = $trackData;
         $this->_trackId   = $trackData['gtr_id_track'];
@@ -154,30 +154,7 @@ abstract class TrackEngineAbstract implements TrackEngineInterface
      */
     protected function _getAvailableIcons(): array
     {
-        return [];
-        /*$dir = GEMS_WEB_DIR . '/gems-responsive/images/icons';
-        if (!file_exists($dir)) {
-            $dir = GEMS_WEB_DIR . '/gems/icons';
-        }
-
-        $icons = array();
-
-        if (file_exists($dir)) {
-            $iterator = new DirectoryIterator($dir);
-
-            foreach ($iterator as $fileinfo) {
-                if ($fileinfo->isFile()) {
-                    // $icons[$fileinfo->getFilename()] = $fileinfo->getFilename();
-                    $filename = $fileinfo->getFilename();
-                    $url = $this->view->baseUrl() . \MUtil\Html\ImgElement::getImageDir($filename);
-                    $icons[$fileinfo->getFilename()] = \MUtil\Html::create('span', $filename, array('data-class' => 'avatar', 'data-style' => 'background-image: url(' . $url . $filename . ');'));
-                }
-            }
-        }
-
-        ksort($icons);  // Sort by key
-
-        return $icons;*/
+        return $this->roundIconRepository->getAvailableIcons();
     }
 
     /**
