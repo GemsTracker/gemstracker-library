@@ -33,8 +33,8 @@ class GemsCsrfGuardFactory implements \Mezzio\Csrf\CsrfGuardFactoryInterface
     public function createGuardFromRequest(ServerRequestInterface $request): CsrfGuardInterface
     {
         if ($request->getAttribute(AuthenticationMiddleware::CURRENT_USER_ATTRIBUTE)) {
-            return $this->sessionCsrfGuardFactory->createGuardFromRequest($request);
+            return new NonEmptyTokenCsrfGuard($this->sessionCsrfGuardFactory->createGuardFromRequest($request));
         }
-        return $this->flashCsrfGuardFactory->createGuardFromRequest($request);
+        return new NonEmptyTokenCsrfGuard($this->flashCsrfGuardFactory->createGuardFromRequest($request));
     }
 }
