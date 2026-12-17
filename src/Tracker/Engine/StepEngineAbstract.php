@@ -16,13 +16,13 @@ use DateTimeInterface;
 
 use Gems\Condition\ConditionLoader;
 use Gems\Condition\RoundConditionInterface;
+use Gems\Config\ConfigAccessor;
 use Gems\Date\Period;
 use Gems\Db\ResultFetcher;
 use Gems\Exception\Coding;
 use Gems\Html;
 use Gems\Legacy\CurrentUserRepository;
 use Gems\Locale\Locale;
-use Gems\Project\ProjectSettings;
 use Gems\Repository\OrganizationRepository;
 use Gems\Repository\ReceptionCodeRepository;
 use Gems\Repository\TrackDataRepository;
@@ -31,18 +31,17 @@ use Gems\Tracker;
 use Gems\Tracker\Model\FieldMaintenanceModel;
 use Gems\Tracker\Model\RoundModel;
 use Gems\Tracker\RespondentTrack;
+use Gems\Tracker\RoundIconRepository;
 use Gems\Tracker\Token;
 use Gems\Tracker\TrackEvents;
 use Gems\Translate\DbTranslationRepository;
-use Gems\User\User;
 use Gems\Util\Translated;
 use Laminas\Db\Sql\Expression;
-use Laminas\Filter\Digits;
 use Laminas\I18n\Filter\NumberFormat;
 use Laminas\I18n\Validator\IsInt;
 use MUtil\Model\TableModel;
 use MUtil\Ra;
-use MUtil\Translate\Translator;
+use Zalt\Base\TranslatorInterface;
 use Zalt\Loader\ProjectOverloader;
 use Zalt\Model\MetaModelInterface;
 
@@ -61,34 +60,32 @@ abstract class StepEngineAbstract extends TrackEngineAbstract
     /**
      * Database stored constant value for using an answer in a survey as date source
      */
-    const ANSWER_TABLE = 'ans';
+    public const string ANSWER_TABLE = 'ans';
 
     /**
      * Database stored constant value for using an appointment as date source
      */
-    const APPOINTMENT_TABLE = 'app';
+    public const string APPOINTMENT_TABLE = 'app';
 
     /**
      * Database stored constant value for using nothing as a date source
      */
-    const NO_TABLE = 'nul';
+    public const string NO_TABLE = 'nul';
 
     /**
      * Database stored constant value for using a track field as date source
      */
-    const RESPONDENT_TRACK_TABLE = 'rtr';
+    public const string RESPONDENT_TRACK_TABLE = 'rtr';
 
     /**
      * Database stored constant value for using a respondent as date source
      */
-    const RESPONDENT_TABLE = 'res';
+    public const string RESPONDENT_TABLE = 'res';
 
     /**
      * Database stored constant value for using a token as date source
      */
-    const TOKEN_TABLE = 'tok';
-
-    protected ?User $currentUser;
+    public const string TOKEN_TABLE = 'tok';
 
     /**
      *
@@ -96,21 +93,23 @@ abstract class StepEngineAbstract extends TrackEngineAbstract
      */
     protected string $_roundModelClass = TableModel::class;
 
+
     public function __construct(
         array $trackData,
         ResultFetcher $resultFetcher,
         Tracker $tracker,
         DbTranslationRepository $dbTranslationRepository,
         ProjectOverloader $overloader,
-        Translator $translator,
+        TranslatorInterface $translator,
         TrackEvents $trackEvents,
         ConditionLoader $conditionLoader,
         TrackDataRepository $trackDataRepository,
         OrganizationRepository $organizationRepository,
         Translated $translatedUtil,
+        ConfigAccessor $configAccessor,
+        RoundIconRepository $roundIconRepository,
         protected readonly Locale $locale,
-        protected readonly ProjectSettings $projectSettings,
-        CurrentUserRepository $currentUserRepository,
+        protected readonly CurrentUserRepository $currentUserRepository,
     ) {
         parent::__construct(
             $trackData,
@@ -124,8 +123,9 @@ abstract class StepEngineAbstract extends TrackEngineAbstract
             $trackDataRepository,
             $organizationRepository,
             $translatedUtil,
+            $configAccessor,
+            $roundIconRepository
         );
-        $this->currentUser = $currentUserRepository->getCurrentUser();
     }
 
     /**
@@ -837,7 +837,7 @@ abstract class StepEngineAbstract extends TrackEngineAbstract
      */
     protected function getSourceList(bool $validAfter, bool $firstRound, bool $detailed = true): array
     {
-        if (! ($validAfter || $this->projectSettings->isValidUntilRequired())) {
+        if (! ($validAfter || $this->configAccessor->isValidUntilRequired())) {
             $results[self::NO_TABLE] = [$this->translator->_('Does not expire')];
         }
         if (! ($validAfter && $firstRound)) {
@@ -913,16 +913,18 @@ abstract class StepEngineAbstract extends TrackEngineAbstract
     /**
      * An array of snippet names for displaying a token
      *
-     * @param \Gems\Tracker\Token $token Allows token status dependent show snippets
+     * @param Token $token Allows token status dependent show snippets
      * @return array of string snippet names
      */
     public function getTokenShowSnippetNames(Token $token): array
     {
         $output[] = 'Token\\ShowTrackTokenSnippet';
 
-        if ($token->isCompleted() && $this->currentUser?->hasPrivilege('pr.token.answers')) {
+        $currentUser = $this->currentUserRepository->getCurrentUser();
+
+        if ($token->isCompleted() && $currentUser?->hasPrivilege('pr.token.answers')) {
             $output[] = 'Tracker\\Answers\\SingleTokenAnswerModelSnippet';
-        } elseif ($this->currentUser?->hasPrivilege('pr.project.surveys.show')) {
+        } elseif ($currentUser?->hasPrivilege('pr.project.surveys.show')) {
             $output[] = 'Survey\\SurveyQuestionsSnippet';
         }
         return $output;
