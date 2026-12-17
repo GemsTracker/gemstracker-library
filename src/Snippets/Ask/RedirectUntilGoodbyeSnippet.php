@@ -80,7 +80,7 @@ class RedirectUntilGoodbyeSnippet extends ShowTokenLoopAbstract
         }
 
         $org  = $this->token->getOrganization();
-        $html = $this->getHtmlSequence();
+        $html = $this->getHtmlSequence()->div(['id' => 'thanks', 'class' => 'ask']);
 
         $html->h3($this->getHeaderLabel());
         $html->append($this->formatThanks());
@@ -90,7 +90,10 @@ class RedirectUntilGoodbyeSnippet extends ShowTokenLoopAbstract
 
         $p = $html->p(['class' => 'info'])->spaced();
         if ($this->wasAnswered) {
-            $p->append($this->_('Thanks for answering our questions.'));
+            $tokenAnsweredMessage = $this->getTokenAnsweredMessage();
+            if ($tokenAnsweredMessage) {
+                $p->append($this->getTokenAnsweredMessage());
+            }
         } elseif (! $this->token->isCurrentlyValid()) {
             if ($this->token->isExpired()) {
                 $this->messenger->addMessage($this->_('This survey has expired. You can no longer answer it.'));
@@ -98,14 +101,25 @@ class RedirectUntilGoodbyeSnippet extends ShowTokenLoopAbstract
                 $this->messenger->addMessage($this->_('This survey is no longer valid.'));
             }
         }
-        $p->append($this->_('We have no further questions for you at the moment.'));
-        $p->append($this->_('We appreciate your cooperation very much.'));
+
+        $this->addNoFurtherQuestionMessage($p);
 
         if ($sig = $org->getSignature()) {
             $html->p(nl2br($sig), ['class' => 'info']);
         }
 
         return $html;
+    }
+
+    protected function addNoFurtherQuestionMessage(HtmlInterface $p): void
+    {
+        $p->append($this->_('We have no further questions for you at the moment.'));
+        $p->append($this->_('We appreciate your cooperation very much.'));
+    }
+
+    protected function getTokenAnsweredMessage(): HtmlInterface|string|null
+    {
+        return $this->_('Thanks for answering our questions.');
     }
 
     public function hasHtmlOutput(): bool
