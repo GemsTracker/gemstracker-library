@@ -60,32 +60,32 @@ abstract class StepEngineAbstract extends TrackEngineAbstract
     /**
      * Database stored constant value for using an answer in a survey as date source
      */
-    public const string ANSWER_TABLE = 'ans';
+    public const ANSWER_TABLE = 'ans';
 
     /**
      * Database stored constant value for using an appointment as date source
      */
-    public const string APPOINTMENT_TABLE = 'app';
+    public const APPOINTMENT_TABLE = 'app';
 
     /**
      * Database stored constant value for using nothing as a date source
      */
-    public const string NO_TABLE = 'nul';
+    public const NO_TABLE = 'nul';
 
     /**
      * Database stored constant value for using a track field as date source
      */
-    public const string RESPONDENT_TRACK_TABLE = 'rtr';
+    public const RESPONDENT_TRACK_TABLE = 'rtr';
 
     /**
      * Database stored constant value for using a respondent as date source
      */
-    public const string RESPONDENT_TABLE = 'res';
+    public const RESPONDENT_TABLE = 'res';
 
     /**
      * Database stored constant value for using a token as date source
      */
-    public const string TOKEN_TABLE = 'tok';
+    public const TOKEN_TABLE = 'tok';
 
     /**
      *
