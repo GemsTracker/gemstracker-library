@@ -1,10 +1,10 @@
 <h1>
     {% if _config.title.show %}
-        {{ _config.title.name }}
+        <span class="application-title-name">{{ _config.title.name }}</span>
     {% endif %}
     {% if 'short' == _config.environment.show %}
-        {{ _config.environment.short }}
+        <span class="application-title-env">{{ _config.environment.short }}</span>
     {% elseif 'full' == _config.environment.show %}
-        {{ _config.environment.full }}
+        <span class="application-title-env">{{ _config.environment.full }}</span>
     {% endif %}
 </h1>

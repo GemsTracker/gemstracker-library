@@ -74,13 +74,16 @@ class LocationRepository
         return null;
     }
 
+    public function getLocationCodeById(int $locationId): ?string
+    {
+        $location = $this->getLocationData($locationId);
+        return $location['glo_code'] ?? null;
+    }
+
     public function getLocationName(int $locationId): string|null
     {
         $location = $this->getLocationData($locationId);
-        if ($location) {
-            return $location['glo_name'];
-        }
-        return null;
+        return $location['glo_name'] ?? null;
     }
 
     public function getActiveLocationsData(int|null $organizationId = null): array
