@@ -25,6 +25,7 @@ class AuthenticationMiddleware implements MiddlewareInterface
 {
     public const CURRENT_USER_ATTRIBUTE = 'current_user';
     public const CURRENT_USER_ID_ATTRIBUTE = 'currentUserId';
+    public const CURRENT_USER_ROLE = 'currentUserRole';
     public const CURRENT_IDENTITY_ATTRIBUTE = 'current_identity';
     public const CURRENT_USER_WITHOUT_TFA_ATTRIBUTE = 'current_user_without_tfa';
     public const CURRENT_IDENTITY_WITHOUT_TFA_ATTRIBUTE = 'current_identity_without_tfa';
@@ -84,7 +85,8 @@ class AuthenticationMiddleware implements MiddlewareInterface
             $request = $request
                 ->withAttribute(self::CURRENT_USER_ATTRIBUTE, $user)
                 ->withAttribute(self::CURRENT_USER_ID_ATTRIBUTE, $user->getUserId())
-                ->withAttribute(self::CURRENT_IDENTITY_ATTRIBUTE, $authenticationService->getIdentity());
+                ->withAttribute(self::CURRENT_IDENTITY_ATTRIBUTE, $authenticationService->getIdentity())
+                ->withAttribute(self::CURRENT_USER_ROLE, $user->getRole());
         } else {
             $request = $request
                 ->withAttribute(self::CURRENT_USER_WITHOUT_TFA_ATTRIBUTE, $user)
