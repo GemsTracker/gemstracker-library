@@ -330,6 +330,114 @@ trait ModelSnippetActionRouteHelpers
             $noCsrfRoutes);
     }
 
+    public function createVueHandlerRoute(
+        string $baseName,
+        ?string $controllerClass = VueBrowseChangeHandler::class,
+        ?string $basePath = null,
+        array $apiMethods = [],
+        ?string $apiHandlerClass = null,
+        ?string $model = null,
+    ): array
+    {
+        $routes = $this->createHandlerRoute(
+            $baseName,
+            $controllerClass,
+            $basePath,
+            $model,
+        );
+
+        if (!count($apiMethods)) {
+            if (isset($controllerClass::$actions['index'])) {
+                $apiMethods[] = 'GET';
+            }
+            if (isset($controllerClass::$actions['create'])) {
+                $apiMethods[] = 'POST';
+            }
+            if (isset($controllerClass::$actions['edit'])) {
+                $apiMethods[] = 'PATCH';
+            }
+            /*if (isset($controllerClass::$actions['delete'])) {
+                $apiMethods[] = 'DELETE';
+            }*/
+        }
+
+        $parameters = $controllerClass::$parameters;
+
+        if (count($parameters) > 1) {
+            throw new \Exception("Too many parameters in $controllerClass");
+        }
+
+        if ($basePath === null) {
+            $baseParts = explode('.', $baseName);
+            $basePath = '/' . implode('/', $baseParts);
+        }
+
+        $settings = [];
+
+        $idField = key($parameters);
+        $idRegex = reset($parameters);
+        $settings['idField'] = $idField;
+        $settings['idRegex'] = $idRegex;
+
+        $routeParameters = '/[{' . $idField . ':' . $idRegex . '}]';
+
+        $groupPermissions = [];
+        foreach($controllerClass::$actions as $actionName => $actionClass) {
+            $privilege = "pr.$baseName." . $this->getActionPagePrivilege($actionName, $actionClass);
+            foreach(ModelGroup::ACTION_GROUPS[$actionName] ?? [] as $group) {
+                if ($group !== ModelGroup::API && !in_array($privilege, $groupPermissions[$group] ?? [])) {
+                    $groupPermissions[$group][] = $privilege;
+                }
+            }
+        }
+        $settings['objectGroupPermissions'] = $groupPermissions;
+
+        foreach($apiMethods as $method) {
+            $path = '/api' . $basePath . match ($method) {
+                'GET' => '['.$routeParameters.']',
+                'POST' => '',
+                'PATCH', 'PUT', 'DELETE' => $routeParameters,
+                default => null,
+            };
+
+            $pageName = match ($method) {
+                'GET' => 'index',
+                'POST' => 'create',
+                'PATCH' => 'edit',
+                'DELETE' => 'delete',
+                default => null,
+            };
+
+            $actionClass = $controllerClass::$actions[$pageName];
+
+            $pagePrivilege = $this->getActionPagePrivilege($pageName, $actionClass);
+
+            $name = "api.$baseName.$method";
+
+            $settings['model'] = $model ?? $controllerClass::$modelClass ?? null;
+            $settings['privilege'] = "pr.$baseName" . '.' . $pagePrivilege;
+            $settings['routeGroup'] = 'api';
+
+            $route = $this->createRoute(
+                name: $name,
+                path: $path,
+                middleware: [$apiHandlerClass ?? ObjectModelRestHandler::class],
+                methods: [$method],
+                options: $settings,
+            );
+
+            $routes[$name] = $route[$name];
+        }
+
+        return $routes;
+    }
+
+    protected function getActionPagePrivilege(string $actionName, string $actionClass): string
+    {
+        $interfaces  = class_implements($actionClass);
+        return isset($interfaces[PagePrivilegeInterface::class]) ? $actionClass::getPagePrivilege() : $actionName;
+    }
+
     public function getDefaultMiddleware(string|array $additionalMiddleware): array
     {
         $middleware = $this->modelSnippetCustomMiddleware;
