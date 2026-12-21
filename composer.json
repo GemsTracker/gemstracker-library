@@ -74,7 +74,7 @@
         "erusev/parsedown": "~1.7",
         "gemstracker/gems-api": "^1.0.13",
         "gemstracker/gems-fhir-api": "^1.0.0",
-        "giggsey/libphonenumber-for-php": "^8.13.7",
+        "giggsey/libphonenumber-for-php": "^9.0.46",
         "guzzlehttp/guzzle": "^7.9.0",
         "ifsnop/mysqldump-php": "^2.9",
         "laminas/laminas-authentication": "^2.10",

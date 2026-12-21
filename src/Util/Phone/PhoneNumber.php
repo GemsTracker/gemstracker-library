@@ -15,7 +15,7 @@ class PhoneNumber
     {
     }
 
-    public function format(int $format = PhoneNumberFormat::E164): string
+    public function format(PhoneNumberFormat $format = PhoneNumberFormat::E164): string
     {
         return $this->phoneUtil->format($this->phoneNumber, $format);
     }
@@ -25,7 +25,7 @@ class PhoneNumber
         return $this->phoneNumber->getCountryCode();
     }
 
-    public function getNumberType():int
+    public function getNumberType(): PhoneNumberType
     {
         return $this->phoneUtil->getNumberType($this->phoneNumber);
     }
