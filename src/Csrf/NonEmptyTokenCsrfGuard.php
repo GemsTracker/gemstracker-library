@@ -20,6 +20,6 @@ class NonEmptyTokenCsrfGuard implements CsrfGuardInterface
         if ($token === '') {
             return false;
         }
-        return $this->csrfGuard->validateToken($csrfKey, $token);
+        return $this->csrfGuard->validateToken($token, $csrfKey);
     }
 }
