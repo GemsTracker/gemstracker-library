@@ -43,7 +43,11 @@
                     "GHSA-322h-373j-vqfm": "laminas/laminas-filter: Compress Tar adapter extracts symlinks (path traversal on untrusted archives). GemsTracker does not use Compress/Decompress/DecompressArchive and does not require pear/archive_tar, so the Tar adapter cannot run. Fixed only in 2.42.1 (PHP >=8.2) / 2.43.1 (PHP >=8.3); ignored while GemsTracker supports PHP 8.1. Applications that decompress untrusted tar archives themselves must upgrade. Remove when the PHP minimum is raised to 8.2. Reviewed 2026-12-14.",
                     "GHSA-5qjh-6q87-93pm": "laminas/laminas-db: SqlServer platform does not escape ']' in quoted identifiers (SQL injection via request-influenced column names). Not applicable: GemsTracker runs on MySQL (database and LimeSurvey source), where identifiers are quoted with escaped backticks; the SqlServer platform is not used. Fixed only in 2.22.1 (PHP >=8.2); ignored while GemsTracker supports PHP 8.1. Remove when the PHP minimum is raised to 8.2. Reviewed 2026-12-14.",
                     "GHSA-g3gx-p6xp-9gxq": "lcobucci/jwt (via gemstracker/gems-api -> gems-oauth2 -> league/oauth2-server): Ecdsa::verify() throws on crafted ES256/ES384/ES512 signatures. Only RS256 (Rsa\\Sha256) is used to sign and verify access tokens, and SignedWith rejects any other alg header before verify() runs, so the Ecdsa signer is never reached. Fixed only in 5.6.2 (PHP >=8.2); ignored while GemsTracker supports PHP 8.1. Remove when the PHP minimum is raised to 8.2. Reviewed 2026-12-14.",
-                    "GHSA-5qqh-v3c9-79g8": "mezzio-csrf empty-token CSRF bypass: mitigated by Gems\\Csrf\\NonEmptyTokenCsrfGuard (wraps all guards via GemsCsrfGuardFactory, rejects empty tokens). Remove once mezzio-csrf >= 1.11.1 / 1.12.1 is installed (blocked by PHP 8.1)."
+                    "GHSA-5qqh-v3c9-79g8": "mezzio-csrf empty-token CSRF bypass: mitigated by Gems\\Csrf\\NonEmptyTokenCsrfGuard (wraps all guards via GemsCsrfGuardFactory, rejects empty tokens). Remove once mezzio-csrf >= 1.11.1 / 1.12.1 is installed (blocked by PHP 8.1).",
+                    "GHSA-75p3-x284-4m6w": "laminas-authentication: http auth digest implementation error. GemsTracker does not use http auth in any form. Patched upgrade held back by php 8.1",
+                    "GHSA-8wq4-6rff-qgqv": "laminas-authentication: ApacheResolver adapter can bypass hash authentication. GemsTracker does not use ApacheResolver in any form. Patched upgrade held back by php 8.1",
+                    "GHSA-r2h8-qxc7-p29f": "laminas/laminas-db: SQL injection via array values in Insert::values()/__set() and Update::set(). Mitigate: Laminas\\Db\\Sql\\Insert and Update should be replaced via classmap by patched 2.21.0 copies in overrides/laminas-db/ per project that reject array values before resolveColumnValue(); laminas-db is pinned to 2.21.0 so the copies match. Fixed only in 2.22.2 (PHP >=8.2); ignored while GemsTracker supports PHP 8.1. Remove the override, the pin and this entry when the PHP minimum is raised to 8.2. Reviewed 2026-12-21."
+
                 }
             }
         }
@@ -74,12 +78,12 @@
         "erusev/parsedown": "~1.7",
         "gemstracker/gems-api": "^1.0.13",
         "gemstracker/gems-fhir-api": "^1.0.0",
-        "giggsey/libphonenumber-for-php": "^8.13.7",
+        "giggsey/libphonenumber-for-php": "^9.0.46",
         "guzzlehttp/guzzle": "^7.9.0",
         "ifsnop/mysqldump-php": "^2.9",
         "laminas/laminas-authentication": "^2.10",
         "laminas/laminas-config-aggregator": "^1.14",
-        "laminas/laminas-db": "^2.15.0",
+        "laminas/laminas-db": "^2.21.0",
         "laminas/laminas-diactoros": "^2.11|^3.8",
         "laminas/laminas-filter": "^2.17",
         "laminas/laminas-hydrator": "4.16.*|4.19.*",
