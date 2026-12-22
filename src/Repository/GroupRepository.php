@@ -49,6 +49,16 @@ class GroupRepository
         return null;
     }
 
+    public function getGroupIdByCode(string $groupCode, bool $onlyActive = true): ?int
+    {
+        foreach($this->getGroupsData() as $group) {
+            if ($group['ggp_code'] === $groupCode && (!$onlyActive || $group['ggp_group_active'])) {
+                return (int) $group['ggp_id_group'];
+            }
+        }
+        return null;
+    }
+
     public function getGroupsData(): array
     {
         $select = $this->cachedResultFetcher->getSelect('gems__groups');
