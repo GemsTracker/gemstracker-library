@@ -4,6 +4,7 @@ namespace Gems\Tracker;
 
 use DirectoryIterator;
 use Mezzio\Helper\UrlHelper;
+use Zalt\Html\ImgElement;
 
 class RoundIconRepository
 {
@@ -27,7 +28,7 @@ class RoundIconRepository
     {
         $icons = [];
         foreach($this->iconDirs as $iconDir) {
-            $serverDir = $this->publicDir . $iconDir;
+            $serverDir = $this->publicDir . DIRECTORY_SEPARATOR . $iconDir;
             if (file_exists($serverDir)) {
                 $iterator = new DirectoryIterator($serverDir);
                 foreach ($iterator as $fileInfo) {
@@ -35,11 +36,38 @@ class RoundIconRepository
                         continue;
                     }
                     $filename = $fileInfo->getFilename();
-                    $icons[$filename] = $this->basePath . $iconDir . $filename;
+                    $url = rtrim($this->basePath, '/') . '/' . trim($iconDir, '/') . '/' . rawurlencode($filename);
+                    $icons[$filename] = \MUtil\Html::create('span', $filename, [
+                        'data-class' => 'avatar',
+                        'data-style' => 'background-image: url(' . $url . ');'
+                        ]
+                    );
+
                 }
             }
         }
         ksort($icons);
         return $icons;
+    }
+
+    public function getIcon(?string $filename): ?ImgElement
+    {
+        $url = $this->getIconUrl($filename);
+        return $url ? ImgElement::imgFile($url, ['class' => 'icon', 'alt' => $filename]) : null;
+    }
+
+    public function getIconUrl(?string $filename): ?string
+    {
+        if (!$filename) {
+            return null;
+        }
+        foreach($this->iconDirs as $iconDir) {
+            $dir = trim($iconDir, '/');
+            if (is_file($this->publicDir . '/' . $dir . '/' . $filename)) {
+                return rtrim($this->basePath, '/') . '/' . $dir . '/' . rawurlencode($filename);
+            }
+
+        }
+        return null;
     }
 }

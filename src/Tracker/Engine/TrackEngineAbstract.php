@@ -884,10 +884,16 @@ abstract class TrackEngineAbstract implements TrackEngineInterface
                 // Intentional fall through
                 // break;
             case 'edit':
-            case 'show':
                 $metaModel->set('gro_icon_file', [
-                    'multiOptions' => $this->translatedUtil->getEmptyDropdownArray() + $this->_getAvailableIcons()
+                    'class' => 'rich-select',
+                    'multiOptions' => $this->translatedUtil->getEmptyDropdownArray() + $this->_getAvailableIcons(),
                 ]);
+
+                // Intentional fall through
+            case 'show':
+                if ('show' === $action) {
+                    $metaModel->set('gro_icon_file', ['formatFunction' => [$this->roundIconRepository, 'getIcon']]);
+                }
                 $metaModel->set('org_specific_round', [
                     'label' => $this->translator->_('Organization specific round'),
                     'default' => 0,
@@ -899,7 +905,7 @@ abstract class TrackEngineAbstract implements TrackEngineInterface
                 break;
 
             default:
-                $metaModel->set('gro_icon_file', ['formatFunction' => [ImgElement::class, 'imgFile']]);
+                $metaModel->set('gro_icon_file', ['formatFunction' => [$this->roundIconRepository, 'getIcon']]);
                 break;
 
         }
