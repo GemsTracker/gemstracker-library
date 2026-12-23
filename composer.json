@@ -76,7 +76,7 @@
         "doctrine/dbal": "^3.4",
         "doctrine/orm": "^2.13",
         "erusev/parsedown": "~1.7",
-        "gemstracker/gems-api": "^1.0.13",
+        "gemstracker/gems-api": "^1.0.16",
         "gemstracker/gems-fhir-api": "^1.0.0",
         "giggsey/libphonenumber-for-php": "^9.0.46",
         "guzzlehttp/guzzle": "^7.9.0",
