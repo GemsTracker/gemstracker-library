@@ -19,6 +19,7 @@ use Gems\Tracker\Snippets\ShowTokenLoopAbstract;
 use Gems\Tracker\Token;
 use Zalt\Base\RequestInfo;
 use Zalt\Base\TranslatorInterface;
+use Zalt\Html\ElementInterface;
 use Zalt\Html\HtmlInterface;
 use Zalt\Message\MessengerInterface;
 use Zalt\SnippetsLoader\SnippetOptions;
@@ -111,7 +112,7 @@ class RedirectUntilGoodbyeSnippet extends ShowTokenLoopAbstract
         return $html;
     }
 
-    protected function addNoFurtherQuestionMessage(HtmlInterface $p): void
+    protected function addNoFurtherQuestionMessage(ElementInterface $p): void
     {
         $p->append($this->_('We have no further questions for you at the moment.'));
         $p->append($this->_('We appreciate your cooperation very much.'));

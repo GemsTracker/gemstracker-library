@@ -259,7 +259,7 @@ class RouteHelper
         }
 
         $required = $route['params'] ?? [];
-        $variants = (new Std()->parse($route['path']));
+        $variants = (new Std())->parse($route['path']);
         $chosen = end($variants);
         foreach ($variants as $variant) {
             $names = array_map(fn($part) => $part[0], array_filter($variant, 'is_array'));

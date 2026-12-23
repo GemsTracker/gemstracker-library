@@ -2,8 +2,10 @@
 
 namespace Gems\Snippets;
 
+use Zalt\Model\Bridge\BridgeAbstract;
 use Zalt\Model\Bridge\BridgeInterface;
 use Zalt\Model\Data\DataReaderInterface;
+use Zalt\Snippets\ModelBridge\TableBridgeAbstract;
 
 class RedirectToOneModelTableSnippet extends ModelTableSnippet
 {
@@ -37,10 +39,12 @@ class RedirectToOneModelTableSnippet extends ModelTableSnippet
                 $page   = $this->getPageNumber();
 
                 $bridge->setRepeater($dataModel->loadPage($page, $items));
-                $this->addPaginator($bridge->getTable(), $this->totalItems ?? self::NO_COUNT_ITEMS, $page, $items);
+                if ($bridge instanceof TableBridgeAbstract) {
+                    $this->addPaginator($bridge->getTable(), $this->totalItems ?? self::NO_COUNT_ITEMS, $page, $items);
+                }
             } elseif ($this->bridgeMode === BridgeInterface::MODE_LAZY) {
                 $bridge->setRepeater($dataModel->loadRepeatable());
-            } elseif (($this->bridgeMode === BridgeInterface::MODE_SINGLE_ROW)) {
+            } elseif ($this->bridgeMode === BridgeInterface::MODE_SINGLE_ROW && $bridge instanceof BridgeAbstract) {
                 $bridge->setRow($dataModel->loadFirst());
             } else {
                 $bridge->setRepeater($dataModel->load());
