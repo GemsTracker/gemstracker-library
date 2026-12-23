@@ -63,7 +63,6 @@
         "ext-mysqli": "*",
         "ext-openssl": "*",
         "ext-pdo": "*",
-        "ext-soap": "*",
         "ext-xmlreader": "*",
         "ext-xmlwriter": "*",
         "ext-zip": "*",
