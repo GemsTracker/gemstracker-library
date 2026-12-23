@@ -14,11 +14,11 @@ trait DatabaseMigrationsTrait
 
     protected function getTableRepository(): TableRepository
     {
-        $databases = $this->createMock(Databases::class);
-        $databases->expects($this->any())->method('getDatabase')->willReturn($this->db);
-        $databases->expects($this->any())->method('getDefaultDatabase')->willReturn($this->db);
+        $databases = $this->createStub(Databases::class);
+        $databases->method('getDatabase')->willReturn($this->db);
+        $databases->method('getDefaultDatabase')->willReturn($this->db);
 
-        $eventDispatcher = $this->createMock(EventDispatcher::class);
+        $eventDispatcher = $this->createStub(EventDispatcher::class);
 
         return new TableRepository($this->getConfig(), $databases, $eventDispatcher);
     }
