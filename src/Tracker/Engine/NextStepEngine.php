@@ -12,22 +12,8 @@
 namespace Gems\Tracker\Engine;
 
 use DateTimeInterface;
-
-use Gems\Condition\ConditionLoader;
-use Gems\Db\ResultFetcher;
-use Gems\Legacy\CurrentUserRepository;
-use Gems\Locale\Locale;
-use Gems\Project\ProjectSettings;
-use Gems\Repository\OrganizationRepository;
-use Gems\Repository\TrackDataRepository;
-use Gems\Tracker;
 use Gems\Tracker\RespondentTrack;
 use Gems\Tracker\Token;
-use Gems\Tracker\TrackEvents;
-use Gems\Translate\DbTranslationRepository;
-use Gems\Util\Translated;
-use MUtil\Translate\Translator;
-use Zalt\Loader\ProjectOverloader;
 use Zalt\Model\MetaModelInterface;
 
 /**
@@ -39,42 +25,8 @@ use Zalt\Model\MetaModelInterface;
  * @license    New BSD License
  * @since      Class available since version 1.4
  */
-class NextStepEngine extends \Gems\Tracker\Engine\StepEngineAbstract
+class NextStepEngine extends StepEngineAbstract
 {
-    public function __construct(
-        array $trackData,
-        ResultFetcher $resultFetcher,
-        Tracker $tracker,
-        DbTranslationRepository $dbTranslationRepository,
-        ProjectOverloader $overloader,
-        Translator $translator,
-        TrackEvents $trackEvents,
-        ConditionLoader $conditionLoader,
-        TrackDataRepository $trackDataRepository,
-        OrganizationRepository $organizationRepository,
-        Translated $translatedUtil,
-        Locale $locale,
-        ProjectSettings $projectSettings,
-        CurrentUserRepository $currentUserRepository,
-
-    ) {
-        parent::__construct(
-            $trackData,
-            $resultFetcher,
-            $tracker,
-            $dbTranslationRepository,
-            $overloader,
-            $translator,
-            $trackEvents,
-            $conditionLoader,
-            $trackDataRepository,
-            $organizationRepository,
-            $translatedUtil,
-            $locale,
-            $projectSettings,
-            $currentUserRepository
-        );
-    }
 
     /**
      * Set the surveys to be listed as valid after choices for this item and the way they are displayed (if at all)
@@ -177,8 +129,8 @@ class NextStepEngine extends \Gems\Tracker\Engine\StepEngineAbstract
      * @param string $fieldSource Source for field from round
      * @param string $fieldName Name from round
      * @param int|null $prevRoundId Id from round
-     * @param \Gems\Tracker\Token $token
-     * @param \Gems\Tracker\RespondentTrack $respTrack
+     * @param Token $token
+     * @param RespondentTrack $respTrack
      * @return ?DateTimeInterface date time or null
      */
     protected function getValidFromDate(string $fieldSource, string $fieldName, int|null $prevRoundId, Token $token, RespondentTrack $respTrack): ?DateTimeInterface
@@ -217,8 +169,8 @@ class NextStepEngine extends \Gems\Tracker\Engine\StepEngineAbstract
      * @param string $fieldSource Source for field from round
      * @param string $fieldName Name from round
      * @param int $prevRoundId Id from round
-     * @param \Gems\Tracker\Token $token
-     * @param \Gems\Tracker\RespondentTrack $respTrack
+     * @param Token $token
+     * @param RespondentTrack $respTrack
      * @param ?DateTimeInterface $validFrom The calculated new valid from value or null
      * @return ?DateTimeInterface date time or null
      */

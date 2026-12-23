@@ -47,7 +47,6 @@
                     "GHSA-75p3-x284-4m6w": "laminas-authentication: http auth digest implementation error. GemsTracker does not use http auth in any form. Patched upgrade held back by php 8.1",
                     "GHSA-8wq4-6rff-qgqv": "laminas-authentication: ApacheResolver adapter can bypass hash authentication. GemsTracker does not use ApacheResolver in any form. Patched upgrade held back by php 8.1",
                     "GHSA-r2h8-qxc7-p29f": "laminas/laminas-db: SQL injection via array values in Insert::values()/__set() and Update::set(). Mitigate: Laminas\\Db\\Sql\\Insert and Update should be replaced via classmap by patched 2.21.0 copies in overrides/laminas-db/ per project that reject array values before resolveColumnValue(); laminas-db is pinned to 2.21.0 so the copies match. Fixed only in 2.22.2 (PHP >=8.2); ignored while GemsTracker supports PHP 8.1. Remove the override, the pin and this entry when the PHP minimum is raised to 8.2. Reviewed 2026-12-21."
-
                 }
             }
         }

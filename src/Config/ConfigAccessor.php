@@ -214,6 +214,11 @@ class ConfigAccessor
         return true;
     }
 
+    public function isValidUntilRequired(): bool
+    {
+        return isset($this->config['track']['requireValidUntil']) && $this->config['track']['requireValidUntil'];
+    }
+
     public function showOrganizationsAtLogin(int $orgCount): bool
     {
         if (isset($this->config['auth']['alwaysShowOrganizations']) && $this->config['auth']['alwaysShowOrganizations']) {
