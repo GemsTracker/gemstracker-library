@@ -4,18 +4,17 @@
 namespace Gems\Legacy;
 
 
+use Gems\Exception;
+use Gems\User\Organization;
 use Gems\User\User;
 use Gems\User\UserLoader;
-use Zalt\Base\TranslatorInterface;
-use Zalt\Loader\ProjectOverloader;
+use Psr\Container\ContainerInterface;
 
 class CurrentUserRepository
 {
     protected ?User $currentUser = null;
 
     protected ?int $currentUserId = null;
-
-    protected ProjectOverloader $loader;
 
     protected ?string $loginName = null;
 
@@ -25,9 +24,10 @@ class CurrentUserRepository
 
     protected ?UserLoader $userLoader = null;
 
-    public function __construct(ProjectOverloader $loader)
+    public function __construct(
+        private readonly ContainerInterface $container
+    )
     {
-        $this->loader = $loader;
     }
 
     /**
@@ -60,7 +60,7 @@ class CurrentUserRepository
      *
      * @param int|string $trackId
      * @return void If the user has access to the track
-     * @throws \Gems\Exception If no user is logged in
+     * @throws Exception If no user is logged in
      */
     public function assertAccessToTrack(string|int $trackId): void
     {
@@ -70,12 +70,12 @@ class CurrentUserRepository
             return;
         }
 
-        throw new \Gems\Exception('Inaccessible or unknown track', 403);
+        throw new Exception('Inaccessible or unknown track', 403);
     }
 
     public function getCurrentUser(): ?User
     {
-        if (!$this->currentUser instanceof \Gems\User\User) {
+        if (!$this->currentUser instanceof User) {
             if ($this->loginName === null || $this->organizationId === null) {
                 return null;
             }
@@ -146,8 +146,7 @@ class CurrentUserRepository
     public function getUserLoader(): UserLoader
     {
         if (!$this->userLoader instanceof UserLoader) {
-            $container =$this->loader->getContainer();
-            $this->userLoader = $container->get(UserLoader::class);
+            $this->userLoader = $this->container->get(UserLoader::class);
         }
 
         return $this->userLoader;
@@ -156,9 +155,9 @@ class CurrentUserRepository
     /**
      * Returns the organization that is currently used by this user.
      *
-     * @return \Gems\User\Organization
+     * @return Organization
      */
-    public function getCurrentOrganization()
+    public function getCurrentOrganization(): Organization
     {
         $userLoader = $this->getUserLoader();
         return $userLoader->getOrganization($this->getCurrentOrganizationId());

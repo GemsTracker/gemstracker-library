@@ -98,14 +98,18 @@ class MetaModelLoader extends \Zalt\Model\MetaModelLoader
         }
     }
 
-    public function setChangeFields(MetaModelInterface $metaModel, string $prefix)
+    public function setChangeFields(MetaModelInterface $metaModel, string $prefix, bool $timeStampFields = true)
     {
         $currentTimestamp = date('Y-m-d H:i:s');
         $userId           = $this->currentUserRepository->getCurrentUserId();
 
-        $this->setChangeField($metaModel, $prefix . '_changed', $currentTimestamp, false);
+        if ($timeStampFields) {
+            $this->setChangeField($metaModel, $prefix . '_changed', $currentTimestamp, false);
+        }
         $this->setChangeField($metaModel, $prefix . '_changed_by', $userId, false);
-        $this->setChangeField($metaModel, $prefix . '_created', $currentTimestamp, true);
+        if ($timeStampFields) {
+            $this->setChangeField($metaModel, $prefix . '_created', $currentTimestamp, true);
+        }
         $this->setChangeField($metaModel, $prefix . '_created_by', $userId, true);
     }
 }

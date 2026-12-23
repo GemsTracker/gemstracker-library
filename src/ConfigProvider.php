@@ -528,6 +528,8 @@ class ConfigProvider
                 \MUtil\Snippets\SnippetLoaderInterface::class => SnippetLoader::class,
 
                 SqlRunnerInterface::class => LaminasRunner::class,
+
+                \Zalt\Model\ObjectModelRepository::class => \Gems\Model\ObjectModelRepository::class,
             ]
         ];
     }

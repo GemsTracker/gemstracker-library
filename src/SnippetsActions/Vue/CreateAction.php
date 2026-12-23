@@ -17,9 +17,13 @@ class CreateAction extends AbstractAction implements PostActionInterface, NoCsrf
         CreateEditSnippet::class,
     ];
 
+    public ?string $afterSaveAction = null;
+
     public string $dataEndpoint;
 
     public string $dataResource;
 
     public string $idParameter = MetaModelInterface::REQUEST_ID;
+
+    public array $structure = [];
 }
