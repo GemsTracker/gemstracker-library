@@ -73,7 +73,7 @@ class GemsSnippetResponder extends MezzioLaminasSnippetResponder
             'content' => $output->getBody(),
         ];
 
-        if (isset($this->menuHelper)) {
+        if (isset($this->menuHelper) && $this->layoutSettings->showBreadcrumbs()) {
             $breadcrumbs = array_reverse($this->menuHelper->getCurrentParentUrls(10));
             $breadcrumbs[] = ['label' => $this->menuHelper->getCurrentLabel()];
             $data['breadcrumbs'] = $breadcrumbs;

@@ -18,6 +18,7 @@ use Gems\Menu\MenuSnippetHelper;
 use Gems\Model;
 use Gems\Model\Type\GemsDateType;
 use Gems\Repository\AccessRepository;
+use Gems\Repository\GroupRepository;
 use Gems\Repository\RespondentRepository;
 use Gems\Repository\TrackDataRepository;
 use Gems\Snippets\ModelFormSnippetAbstract;
@@ -46,6 +47,8 @@ use Zalt\SnippetsLoader\SnippetOptions;
  */
 class InsertSurveySnippet extends ModelFormSnippetAbstract
 {
+    public const SURVEY_GROUP_QUERY_PARAM_NAME = 'group';
+
     protected bool $buttonDisabled = false;
 
 
@@ -124,7 +127,7 @@ class InsertSurveySnippet extends ModelFormSnippetAbstract
 
     /**
      *
-     * @var array id => label
+     * @var array|null id => label
      */
     protected ?array $surveyList = null;
 
@@ -148,12 +151,13 @@ class InsertSurveySnippet extends ModelFormSnippetAbstract
         MessengerInterface $messenger,
         AuditLog $auditLog,
         MenuSnippetHelper $menuHelper,
-        protected Tracker $tracker,
+        protected readonly Tracker $tracker,
         CurrentUserRepository $currentUserRepository,
         RespondentRepository $respondentRepository,
-        protected TrackDataRepository $trackDataRepository,
-        protected AccessRepository $accessRepository,
-        protected ResultFetcher $resultFetcher,
+        protected readonly TrackDataRepository $trackDataRepository,
+        protected readonly AccessRepository $accessRepository,
+        protected readonly ResultFetcher $resultFetcher,
+        protected readonly GroupRepository $groupRepository,
     ) {
         parent::__construct($snippetOptions, $requestInfo, $translate, $messenger, $auditLog, $menuHelper);
 
@@ -165,8 +169,8 @@ class InsertSurveySnippet extends ModelFormSnippetAbstract
 
         $this->currentUserId = $currentUserRepository->getCurrentUserId();
         $this->respondent = $respondentRepository->getRespondent(
-            $requestInfo->getParam(\MUtil\Model::REQUEST_ID1),
-            $requestInfo->getParam(\MUtil\Model::REQUEST_ID2),
+            $requestInfo->getParam(MetaModelInterface::REQUEST_ID1),
+            $requestInfo->getParam(MetaModelInterface::REQUEST_ID2),
         );
 
         $this->afterSaveRouteUrl = $this->menuHelper->getRouteUrl('respondent.tracks.index', $this->requestInfo->getRequestMatchedParams());
@@ -176,20 +180,14 @@ class InsertSurveySnippet extends ModelFormSnippetAbstract
      * Adds one or more messages to the session based message store.
      *
      * @param mixed $message_args Can be an array or multiple argemuents. Each sub element is a single message string
-     * @return self (continuation pattern)
      */
-    public function addMessageInvalid($message_args)
+    public function addMessageInvalid(mixed $message_args): void
     {
         $this->buttonDisabled = true;
 
         parent::addMessage(func_get_args());
     }
 
-    /**
-     * Creates the model
-     *
-     * @return \MUtil\Model\ModelAbstract
-     */
     protected function createModel(): FullDataInterface
     {
         $dataModel = $this->tracker->getTokenModel();
@@ -201,7 +199,10 @@ class InsertSurveySnippet extends ModelFormSnippetAbstract
         $metaModel->set('gto_valid_from_manual', ['elementClass' => 'Hidden', 'default' => '1']);
 
         if (! $this->surveyList) {
-            $this->surveyList = $this->trackDataRepository->getInsertableSurveys($this->respondent->getOrganizationId());
+            $this->surveyList = $this->trackDataRepository->getInsertableSurveys(
+                $this->respondent->getOrganizationId(),
+                $this->getSurveyGroupId(),
+            );
         }
 
         $metaModel->set('gto_id_survey', [
@@ -399,6 +400,20 @@ class InsertSurveySnippet extends ModelFormSnippetAbstract
 
         return $output;
     }
+
+    protected function getSurveyGroupId(): ?int
+    {
+        $groupCode = $this->requestInfo->getParam(static::SURVEY_GROUP_QUERY_PARAM_NAME);
+        if (!$groupCode) {
+            return null;
+        }
+        $groupId = $this->groupRepository->getGroupIdByCode($groupCode);
+        if ($groupId === null) {
+            $this->addMessageInvalid(sprintf($this->_('Unknown survey group "%s".'), $groupCode));
+            return 0;
+        }
+        return $groupId;
+    }
     
     /**
      * When there is no track to add to we return false
@@ -565,12 +580,17 @@ class InsertSurveySnippet extends ModelFormSnippetAbstract
 
         $metaModel = $this->getModel()->getMetaModel();
         if (count($this->surveyList) === 1) {
-            $metaModel->set('gto_id_survey', 'elementClass', 'Exhibitor');
+            $metaModel->set('gto_id_survey', [
+                'elementClass' => 'Exhibitor'
+            ]);
 
             reset($this->surveyList);
             $this->formData['gto_id_survey'] = key($this->surveyList);
         } elseif ($this->insertMultipleSurveys) {
-            $metaModel->set('gto_id_survey', 'elementClass', 'MultiCheckbox', 'required', 'required');
+            $metaModel->set('gto_id_survey', [
+                'elementClass' => 'MultiCheckbox',
+                'required' => true,
+            ]);
         }
 
         if (isset($this->formData['gto_id_survey'])) {

@@ -225,13 +225,17 @@ class TrackDataRepository
      * @param int|null $organizationId Optional organization id
      * @return array
      */
-    public function getInsertableSurveys(?int $organizationId = null)
+    public function getInsertableSurveys(?int $organizationId = null, ?int $groupId = null)
     {
         $where = new Predicate();
         $where->equalTo('gsu_active', 1)->and->equalTo('gsu_insertable', 1);
         if ($organizationId !== null) {
             $orgId = (int) $organizationId;
             $where->and->like('gsu_insert_organizations', "%|$organizationId|%");
+        }
+
+        if ($groupId !== null) {
+            $where->and->equalTo('gsu_id_primary_group', $groupId);
         }
 
         return $this->utilDbHelper->getTranslatedPairsCached(

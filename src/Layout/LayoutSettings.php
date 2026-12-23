@@ -18,6 +18,11 @@ class LayoutSettings
     ];
 
     /**
+     * @var bool Should the breadcrumbs be shown
+     */
+    protected bool $showBreadcrumbs = true;
+
+    /**
      * @var bool Should the menu be shown
      */
     protected bool $showMenu = true;
@@ -65,6 +70,11 @@ class LayoutSettings
         return $this->idleCheck;
     }
 
+    public function disableBreadCrumbs(): void
+    {
+        $this->showBreadcrumbs = false;
+    }
+
     public function disableIdleCheck(): void
     {
         $this->idleCheck = false;
@@ -73,6 +83,11 @@ class LayoutSettings
     public function disableMenu(): void
     {
         $this->showMenu = false;
+    }
+
+    public function enableBreadcrumbs(): void
+    {
+        $this->showBreadcrumbs = true;
     }
 
     public function enableMenu(): void
@@ -115,6 +130,11 @@ class LayoutSettings
     public function setResources(array $resources): void
     {
         $this->resources = $resources;
+    }
+
+    public function showBreadcrumbs(): bool
+    {
+        return $this->showBreadcrumbs;
     }
 
     /**
