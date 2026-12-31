@@ -35,9 +35,9 @@ class AgeCondition extends RoundConditionAbstract
         $minAge = $this->_data['gcon_condition_text1'];
         $maxAge = $this->_data['gcon_condition_text3'];
 
-        if (trim($minAge) == '') {
+        if ((null === $minAge) || (trim($minAge) == '')) {
             $comparator = $this->getComparator(ConditionLoader::COMPARATOR_EQUALLESS, [$maxAge]);
-        } elseif (trim($maxAge) == '') {
+        } elseif ((null === $maxAge) || (trim($maxAge) == '')) {
             $comparator = $this->getComparator(ConditionLoader::COMPARATOR_EQUALMORE, [$minAge]);
         } else {
             $comparator = $this->getComparator(ConditionLoader::COMPARATOR_BETWEEN, [$minAge, $maxAge]);
